@@ -1,31 +1,35 @@
 import SwiftUI
 
 /// Una riga in stile "Impostazioni" riutilizzabile.
-/// - Mostra un'icona SF Symbol a sinistra, all'interno di un riquadro arrotondato con background colorabile.
-/// - Mostra un titolo testuale.
+/// - Mostra un'icona SF Symbol a sinistra, all'interno di un riquadro arrotondato con background colorabile (stile iOS Impostazioni).
+/// - Mostra un titolo testuale con gerarchia tipica delle liste Impostazioni.
 /// - Naviga verso una view di destinazione fornita dal chiamante tramite NavigationLink.
 /// - Richiede che sia presente un NavigationStack nel contesto per la navigazione.
-public struct BaseLibrarySettingsRow<Destination: View>: View {
+public struct BaseSettingsRow<Destination: View>: View {
     private let title: String
     private let systemImageName: String
     private let iconBackground: Color
+    private let iconForeground: Color
     private let destination: Destination
 
     /// Crea una riga impostazioni.
     /// - Parameters:
     ///   - title: Testo del titolo.
     ///   - systemImageName: Nome SF Symbol dell'icona a sinistra.
-    ///   - iconBackground: Colore di background del riquadro icona.
+    ///   - iconBackground: Colore di background del riquadro icona (pieno, stile Impostazioni).
+    ///   - iconForeground: Colore del simbolo (di default bianco).
     ///   - destination: View di destinazione della navigazione.
     public init(
         title: String,
         systemImageName: String,
-        iconBackground: Color = .gray.opacity(0.15),
+        iconBackground: Color = .blue,
+        iconForeground: Color = .white,
         @ViewBuilder destination: () -> Destination
     ) {
         self.title = title
         self.systemImageName = systemImageName
         self.iconBackground = iconBackground
+        self.iconForeground = iconForeground
         self.destination = destination()
     }
 
@@ -35,59 +39,61 @@ public struct BaseLibrarySettingsRow<Destination: View>: View {
                 iconView
                 Text(title)
                     .foregroundStyle(.primary)
-                    .font(.body)
+                    .font(.body) // più piccolo e non bold
                 Spacer(minLength: 0)
-                // Il chevron è gestito automaticamente da NavigationLink su iOS 18
+                // Chevron gestito automaticamente da NavigationLink
             }
             .contentShape(Rectangle()) // migliora la tappabilità
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
         }
-        .buttonStyle(.plain) // mantiene lo stile "lista impostazioni"
+        .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
     }
 
     @ViewBuilder
     private var iconView: some View {
         ZStack {
+            // Contenitore con ombreggiatura morbida per effetto "bombato"
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(iconBackground)
+                .shadow(color: .black.opacity(0.08), radius: 6, x: 0, y: 3)  // ombra principale soft
+                .shadow(color: .black.opacity(0.04), radius: 1, x: 0, y: 0)  // leggero "lift"
             Image(systemName: systemImageName)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.primary)
-                .symbolRenderingMode(.hierarchical)
-                .padding(6)
+                .foregroundStyle(iconForeground)
+                .symbolRenderingMode(.monochrome)
         }
-        .frame(width: 36, height: 36)
+        .frame(width: 36, height: 36) // icona più piccola
     }
 }
 
 // MARK: - Preview di esempio (solo per sviluppo)
-#Preview("BaseLibrarySettingsRow - Esempio") {
+#Preview("BaseSettingsRow - Esempio") {
     NavigationStack {
         List {
             Section("Sezione di esempio") {
-                BaseLibrarySettingsRow(
-                    title: "Profilo",
-                    systemImageName: "person.circle.fill",
-                    iconBackground: .blue.opacity(0.2)
+                BaseSettingsRow(
+                    title: "Wi‑Fi",
+                    systemImageName: "wifi",
+                    iconBackground: .blue
                 ) {
-                    Text("Dettaglio Profilo")
-                        .navigationTitle("Profilo")
+                    Text("Dettaglio Wi‑Fi")
+                        .navigationTitle("Wi‑Fi")
                 }
 
-                BaseLibrarySettingsRow(
+                BaseSettingsRow(
                     title: "Notifiche",
                     systemImageName: "bell.fill",
-                    iconBackground: .orange.opacity(0.2)
+                    iconBackground: .red
                 ) {
                     Text("Impostazioni Notifiche")
                         .navigationTitle("Notifiche")
                 }
 
-                BaseLibrarySettingsRow(
+                BaseSettingsRow(
                     title: "Privacy",
-                    systemImageName: "lock.fill",
-                    iconBackground: .green.opacity(0.2)
+                    systemImageName: "hand.raised.fill",
+                    iconBackground: .green
                 ) {
                     Text("Centro Privacy")
                         .navigationTitle("Privacy")
